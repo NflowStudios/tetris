@@ -1,0 +1,2241 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tetris Clásico — Selector Estético</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Orbitron:wght@600;700;900&family=Playfair+Display:wght@700;800&family=Plus+Jakarta+Sans:wght@500;700;800&family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+  <style>
+    /* ==========================================================================
+       RESET Y ESTRUCTURA BASE
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg-page: #0f172a;
+      --bg-panel: rgba(15, 23, 42, 0.94);
+      --bg-board: #0b1120;
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --accent: #38bdf8;
+      --border-color: #334155;
+      --panel-shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
+      --radius: 16px;
+      --font-main: 'Plus Jakarta Sans', sans-serif;
+      --font-display: 'Plus Jakarta Sans', sans-serif;
+      --board-border: 3px solid #334155;
+      --backdrop-blur: none;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100vh;
+      overflow-x: hidden;
+      font-family: var(--font-main);
+      background: var(--bg-page);
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.35s ease, color 0.25s ease;
+      user-select: none;
+    }
+
+    /* ==========================================================================
+       ESTILOS ESPECÍFICOS POR TEMA (ALTO CONTRASTE Y LEGIBILIDAD GARANTIZADA)
+       ========================================================================== */
+
+    /* 1. MODERNO */
+    body[data-theme="modern"] {
+      --bg-page: radial-gradient(circle at 20% 20%, #1e293b 0%, #0f172a 100%);
+      --bg-panel: rgba(15, 23, 42, 0.94);
+      --bg-board: #0b1120;
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --accent: #38bdf8;
+      --border-color: #334155;
+      --panel-shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
+      --radius: 16px;
+      --font-main: 'Plus Jakarta Sans', sans-serif;
+      --font-display: 'Plus Jakarta Sans', sans-serif;
+      --board-border: 3px solid #334155;
+    }
+
+    /* 2. GAME BOY CLÁSICO 1989 (Paleta DMG-01 estricta) */
+    body[data-theme="gameboy"] {
+      --bg-page: #c4c1b8;
+      --bg-panel: #8bac0f;
+      --bg-board: #9bbc0f;
+      --text-primary: #0f380f;
+      --text-secondary: #1b431b;
+      --accent: #8b1d5a;
+      --border-color: #0f380f;
+      --panel-shadow: inset 0 2px 4px rgba(255,255,255,0.25), 0 12px 24px rgba(0, 0, 0, 0.32);
+      --radius: 6px;
+      --font-main: 'Press Start 2P', monospace;
+      --font-display: 'Press Start 2P', monospace;
+      --board-border: 14px solid #494b52;
+    }
+    body[data-theme="gameboy"] .shell-frame {
+      background: #cfccc2;
+      border-radius: 16px 16px 48px 16px;
+      border: 3px solid #8a877d;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.38), inset 0 3px 6px rgba(255,255,255,0.65);
+      padding: 20px 26px;
+    }
+    body[data-theme="gameboy"] .top-bar,
+    body[data-theme="gameboy"] .panel-card {
+      background: #8bac0f;
+      border: 3px solid #0f380f;
+      box-shadow: inset 3px 3px 0px #9bbc0f;
+    }
+    body[data-theme="gameboy"] .canvas-wrapper {
+      border-radius: 8px 8px 28px 8px;
+      box-shadow: inset 0 0 14px rgba(15, 56, 15, 0.55);
+    }
+    body[data-theme="gameboy"] select.theme-select,
+    body[data-theme="gameboy"] button.icon-btn,
+    body[data-theme="gameboy"] .kbd-badge {
+      background: #9bbc0f;
+      color: #0f380f;
+      border-color: #0f380f;
+      font-size: 0.62rem;
+    }
+
+    /* 3. CYBERPUNK */
+    body[data-theme="cyberpunk"] {
+      --bg-page: #090514;
+      --bg-panel: rgba(12, 8, 26, 0.94);
+      --bg-board: #070510;
+      --text-primary: #e0faff;
+      --text-secondary: #ff4da6;
+      --accent: #00f3ff;
+      --border-color: #ff007f;
+      --panel-shadow: 0 0 22px rgba(0, 243, 255, 0.25), inset 0 0 12px rgba(255, 0, 127, 0.2);
+      --radius: 4px;
+      --font-main: 'Orbitron', sans-serif;
+      --font-display: 'Orbitron', sans-serif;
+      --board-border: 2px solid #00f3ff;
+      background-image:
+        linear-gradient(rgba(0, 243, 255, 0.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 0, 127, 0.08) 1px, transparent 1px),
+        radial-gradient(circle at 50% 0%, #240d42 0%, #090514 75%);
+      background-size: 36px 36px, 36px 36px, 100% 100%;
+    }
+    body[data-theme="cyberpunk"] .stat-value,
+    body[data-theme="cyberpunk"] .brand-title {
+      color: #00f3ff;
+      text-shadow: 0 0 10px rgba(0, 243, 255, 0.65);
+    }
+    body[data-theme="cyberpunk"] .canvas-wrapper {
+      box-shadow: 0 0 28px rgba(0, 243, 255, 0.4), 0 0 12px rgba(255, 0, 127, 0.45);
+    }
+    body[data-theme="cyberpunk"] select.theme-select,
+    body[data-theme="cyberpunk"] button.icon-btn,
+    body[data-theme="cyberpunk"] .kbd-badge {
+      background: #0d091f;
+      color: #e0faff;
+      border-color: #00f3ff;
+    }
+
+    /* 4. FRUTIGER AERO (2004-2009 Cielo, Aurora, Colinas, Burbujas y Vidrio Claro) */
+    body[data-theme="frutiger"] {
+      --bg-page: linear-gradient(180deg, #0077be 0%, #29b6f6 42%, #81d4fa 72%, #b3e5fc 100%);
+      --bg-panel: rgba(255, 255, 255, 0.92);
+      --bg-board: #0c3458;
+      --text-primary: #072138;
+      --text-secondary: #0b4a7a;
+      --accent: #0284c7;
+      --border-color: rgba(255, 255, 255, 0.98);
+      --panel-shadow: 0 12px 32px rgba(3, 54, 99, 0.32), inset 0 2px 3px rgba(255, 255, 255, 1);
+      --radius: 20px;
+      --font-main: 'Inter', sans-serif;
+      --font-display: 'Inter', sans-serif;
+      --board-border: 4px solid rgba(255, 255, 255, 0.95);
+      --backdrop-blur: blur(14px);
+    }
+    body[data-theme="frutiger"] .top-bar,
+    body[data-theme="frutiger"] .panel-card {
+      background: linear-gradient(180deg, rgba(255,255,255,0.95) 0%, rgba(232,247,255,0.90) 52%, rgba(255,255,255,0.95) 100%);
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.85);
+    }
+    body[data-theme="frutiger"] select.theme-select,
+    body[data-theme="frutiger"] button.icon-btn,
+    body[data-theme="frutiger"] .kbd-badge {
+      background: linear-gradient(180deg, #ffffff 0%, #dff3ff 100%);
+      color: #072138;
+      border-color: #7dd3fc;
+      box-shadow: 0 2px 6px rgba(2, 132, 199, 0.18);
+    }
+    body[data-theme="frutiger"] .next-canvas-box {
+      background: #0c3458;
+      border-color: rgba(255, 255, 255, 0.95);
+    }
+
+    /* Escenario Frutiger Aero */
+    .aero-scenery {
+      display: none;
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+    body[data-theme="frutiger"] .aero-scenery {
+      display: block;
+    }
+    .aero-sun {
+      position: absolute;
+      top: -90px;
+      right: 12%;
+      width: 340px;
+      height: 340px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,255,255,0.95) 0%, rgba(255,255,220,0.45) 35%, transparent 72%);
+      filter: blur(4px);
+    }
+    .aero-swoosh {
+      position: absolute;
+      width: 140%;
+      height: 220px;
+      left: -20%;
+      top: 26%;
+      border-radius: 50%;
+      background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.45) 30%, rgba(186,230,253,0.55) 55%, rgba(167,243,208,0.45) 75%, transparent 100%);
+      transform: rotate(-8deg);
+      filter: blur(8px);
+      animation: swooshWave 12s ease-in-out infinite alternate;
+    }
+    .aero-swoosh-2 {
+      top: 36%;
+      height: 140px;
+      background: linear-gradient(90deg, transparent 5%, rgba(255,255,255,0.55) 45%, rgba(125,211,252,0.4) 70%, transparent 95%);
+      transform: rotate(-4deg);
+      animation-delay: -5s;
+    }
+    @keyframes swooshWave {
+      0% { transform: rotate(-8deg) translateY(0px) scaleX(1); }
+      100% { transform: rotate(-5deg) translateY(-16px) scaleX(1.03); }
+    }
+    .aero-cloud {
+      position: absolute;
+      background: radial-gradient(ellipse at 50% 40%, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0.7) 55%, rgba(255,255,255,0) 75%);
+      border-radius: 50%;
+      filter: blur(3px);
+      animation: driftCloud 36s linear infinite;
+    }
+    @keyframes driftCloud {
+      0% { transform: translateX(-180px); }
+      100% { transform: translateX(calc(100vw + 220px)); }
+    }
+    .aero-hills {
+      position: absolute;
+      bottom: -35px;
+      left: -5%;
+      width: 110%;
+      height: 28vh;
+      pointer-events: none;
+    }
+    .bubble {
+      position: absolute;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 28%, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0.28) 45%, rgba(56,189,248,0.35) 78%, rgba(167,243,208,0.65) 100%);
+      box-shadow: inset 0 0 14px rgba(255,255,255,0.9), 0 6px 16px rgba(2, 132, 199, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.75);
+      animation: floatBubble 11s infinite ease-in-out;
+    }
+    @keyframes floatBubble {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-32px) scale(1.05); }
+    }
+
+    /* 5. MADERA (Nogal oscuro con texto crema y dorado de alto contraste) */
+    body[data-theme="wood"] {
+      --bg-page: repeating-linear-gradient(
+        90deg,
+        #4a2c16 0px,
+        #59361c 40px,
+        #422612 80px,
+        #523119 120px
+      );
+      --bg-panel: #3b1f0e;
+      --bg-board: #231107;
+      --text-primary: #fdf4e3;
+      --text-secondary: #e6c79c;
+      --accent: #fbbf24;
+      --border-color: #9c6644;
+      --panel-shadow: 0 14px 28px rgba(15, 6, 2, 0.65), inset 0 1px 2px rgba(255, 224, 178, 0.25);
+      --radius: 10px;
+      --font-main: 'Plus Jakarta Sans', sans-serif;
+      --font-display: 'Playfair Display', serif;
+      --board-border: 8px solid #8b5a2b;
+    }
+    body[data-theme="wood"] .top-bar,
+    body[data-theme="wood"] .panel-card {
+      background: linear-gradient(145deg, #2b160a, #3b1f0e);
+    }
+    body[data-theme="wood"] select.theme-select,
+    body[data-theme="wood"] button.icon-btn,
+    body[data-theme="wood"] .kbd-badge {
+      background: #1c0d05;
+      color: #fdf4e3;
+      border-color: #b07d4f;
+    }
+    body[data-theme="wood"] .canvas-wrapper {
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.65), inset 0 0 18px rgba(0, 0, 0, 0.85);
+    }
+
+    /* 6. CRISTAL (Zafiro profundo con paneles esmerilados oscuros y blanco hielo) */
+    body[data-theme="crystal"] {
+      --bg-page: radial-gradient(circle at 15% 25%, #162d4c 0%, #0b192c 55%, #060f1d 100%);
+      --bg-panel: rgba(11, 25, 44, 0.90);
+      --bg-board: rgba(8, 18, 34, 0.88);
+      --text-primary: #f0f9ff;
+      --text-secondary: #7dd3fc;
+      --accent: #38bdf8;
+      --border-color: rgba(125, 211, 252, 0.45);
+      --panel-shadow: 0 16px 40px rgba(0, 0, 0, 0.55), inset 0 1px 1px rgba(255, 255, 255, 0.32);
+      --radius: 18px;
+      --font-main: 'Inter', sans-serif;
+      --font-display: 'Inter', sans-serif;
+      --board-border: 2px solid rgba(125, 211, 252, 0.55);
+      --backdrop-blur: blur(16px);
+    }
+    body[data-theme="crystal"] .top-bar,
+    body[data-theme="crystal"] .panel-card {
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.65);
+    }
+    body[data-theme="crystal"] select.theme-select,
+    body[data-theme="crystal"] button.icon-btn,
+    body[data-theme="crystal"] .kbd-badge {
+      background: rgba(15, 34, 60, 0.92);
+      color: #f0f9ff;
+      border-color: rgba(125, 211, 252, 0.5);
+    }
+    .crystal-orbs {
+      display: none;
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+    body[data-theme="crystal"] .crystal-orbs {
+      display: block;
+    }
+
+    /* 7. CLÁSICO 1984 ELEKTRONIKA 60 (CRT Fósforo Verde P31) */
+    body[data-theme="soviet"] {
+      --bg-page: #000000;
+      --bg-panel: #031003;
+      --bg-board: #000800;
+      --text-primary: #33ff33;
+      --text-secondary: #24d124;
+      --accent: #33ff33;
+      --border-color: #33ff33;
+      --panel-shadow: 0 0 18px rgba(51, 255, 51, 0.22);
+      --radius: 0px;
+      --font-main: 'VT323', monospace;
+      --font-display: 'VT323', monospace;
+      --board-border: 2px solid #33ff33;
+    }
+    body[data-theme="soviet"] * {
+      text-shadow: 0 0 6px rgba(51, 255, 51, 0.65);
+    }
+    body[data-theme="soviet"] select.theme-select,
+    body[data-theme="soviet"] button.icon-btn,
+    body[data-theme="soviet"] .kbd-badge {
+      background: #000800;
+      color: #33ff33;
+      border-color: #33ff33;
+    }
+    .crt-scanlines {
+      display: none;
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 50;
+      background: linear-gradient(
+        rgba(18, 16, 16, 0) 50%,
+        rgba(0, 0, 0, 0.35) 50%
+      );
+      background-size: 100% 4px;
+    }
+    body[data-theme="soviet"] .crt-scanlines {
+      display: block;
+    }
+
+    /* ==========================================================================
+       LAYOUT DE INTERFAZ Y COMPONENTES
+       ========================================================================== */
+    .shell-frame {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 980px;
+      padding: 14px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--bg-panel);
+      backdrop-filter: var(--backdrop-blur);
+      border: 1.5px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 10px 18px;
+      box-shadow: var(--panel-shadow);
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-title {
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: var(--text-primary);
+    }
+    body[data-theme="gameboy"] .brand-title { font-size: 0.85rem; }
+    body[data-theme="soviet"] .brand-title { font-size: 1.7rem; }
+
+    .controls-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .theme-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    body[data-theme="gameboy"] .theme-label { font-size: 0.58rem; }
+    body[data-theme="soviet"] .theme-label { font-size: 1.15rem; }
+
+    select.theme-select, button.icon-btn {
+      font-family: var(--font-main);
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.08);
+      border: 1.5px solid var(--border-color);
+      border-radius: calc(var(--radius) * 0.65);
+      padding: 7px 12px;
+      cursor: pointer;
+      outline: none;
+      transition: transform 0.12s ease, border-color 0.2s ease;
+    }
+    body[data-theme="soviet"] select.theme-select,
+    body[data-theme="soviet"] button.icon-btn {
+      font-size: 1.25rem;
+      padding: 4px 10px;
+    }
+
+    select.theme-select:hover, button.icon-btn:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .game-arena {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: start;
+      gap: 18px;
+    }
+
+    @media (max-width: 820px) {
+      .game-arena {
+        grid-template-columns: 1fr;
+        justify-items: center;
+      }
+      .side-column {
+        width: 100%;
+        max-width: 360px;
+        flex-direction: row !important;
+        flex-wrap: wrap;
+      }
+      .side-column > .panel-card {
+        flex: 1 1 150px;
+      }
+    }
+
+    .side-column {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .panel-card {
+      background: var(--bg-panel);
+      backdrop-filter: var(--backdrop-blur);
+      border: 1.5px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--panel-shadow);
+    }
+
+    .panel-heading {
+      font-family: var(--font-display);
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+    }
+    body[data-theme="gameboy"] .panel-heading { font-size: 0.56rem; }
+    body[data-theme="soviet"] .panel-heading { font-size: 1.2rem; }
+
+    .stat-row {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .stat-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .stat-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-secondary);
+    }
+    body[data-theme="gameboy"] .stat-label { font-size: 0.52rem; }
+    body[data-theme="soviet"] .stat-label { font-size: 1.15rem; }
+
+    .stat-value {
+      font-family: var(--font-display);
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      line-height: 1.15;
+    }
+    body[data-theme="gameboy"] .stat-value { font-size: 0.92rem; }
+    body[data-theme="soviet"] .stat-value { font-size: 1.9rem; }
+
+    .next-canvas-box {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg-board);
+      border: 1.5px solid var(--border-color);
+      border-radius: calc(var(--radius) * 0.65);
+      padding: 10px;
+      min-height: 108px;
+    }
+
+    /* Contenedor central del tablero */
+    .canvas-wrapper {
+      position: relative;
+      border: var(--board-border);
+      border-radius: calc(var(--radius) * 0.75);
+      background: var(--bg-board);
+      box-shadow: var(--panel-shadow);
+      overflow: hidden;
+      line-height: 0;
+    }
+
+    canvas#tetris-board {
+      display: block;
+    }
+
+    /* Overlay de Inicio / Pausa / Game Over */
+    .board-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(5, 9, 20, 0.84);
+      backdrop-filter: blur(5px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+      gap: 14px;
+      line-height: 1.4;
+      transition: opacity 0.2s ease;
+    }
+    body[data-theme="gameboy"] .board-overlay {
+      background: rgba(155, 188, 15, 0.94);
+      backdrop-filter: none;
+    }
+    body[data-theme="soviet"] .board-overlay {
+      background: rgba(0, 8, 0, 0.92);
+      backdrop-filter: none;
+    }
+
+    .board-overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .overlay-title {
+      font-family: var(--font-display);
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: 0.04em;
+    }
+    body[data-theme="gameboy"] .overlay-title {
+      color: #0f380f;
+      font-size: 0.82rem;
+    }
+    body[data-theme="soviet"] .overlay-title {
+      color: #33ff33;
+      font-size: 1.85rem;
+    }
+
+    .overlay-sub {
+      font-size: 0.85rem;
+      color: #e2e8f0;
+      max-width: 240px;
+    }
+    body[data-theme="gameboy"] .overlay-sub {
+      color: #0f380f;
+      font-size: 0.56rem;
+    }
+    body[data-theme="soviet"] .overlay-sub {
+      color: #33ff33;
+      font-size: 1.25rem;
+    }
+
+    .primary-btn {
+      font-family: var(--font-display);
+      font-size: 0.9rem;
+      font-weight: 800;
+      padding: 10px 22px;
+      border-radius: calc(var(--radius) * 0.75);
+      border: 2px solid transparent;
+      background: var(--accent);
+      color: #ffffff;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+    body[data-theme="modern"] .primary-btn,
+    body[data-theme="cyberpunk"] .primary-btn,
+    body[data-theme="wood"] .primary-btn,
+    body[data-theme="crystal"] .primary-btn {
+      color: #08101e;
+    }
+    body[data-theme="gameboy"] .primary-btn {
+      background: #0f380f;
+      color: #9bbc0f;
+      font-size: 0.65rem;
+      padding: 10px 14px;
+    }
+    body[data-theme="soviet"] .primary-btn {
+      background: #000800;
+      color: #33ff33;
+      border: 1.5px solid #33ff33;
+      font-size: 1.25rem;
+      padding: 6px 18px;
+    }
+    .primary-btn:hover {
+      transform: scale(1.04);
+      filter: brightness(1.08);
+    }
+
+    /* Guía de controles de teclado */
+    .key-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .key-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+    body[data-theme="gameboy"] .key-item { font-size: 0.5rem; }
+    body[data-theme="soviet"] .key-item { font-size: 1.15rem; }
+
+    .kbd-badge {
+      font-family: var(--font-main);
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+    body[data-theme="gameboy"] .kbd-badge { font-size: 0.48rem; padding: 2px 5px; }
+    body[data-theme="soviet"] .kbd-badge { font-size: 1.05rem; padding: 1px 6px; }
+
+    /* Animación de sacudida sutil al hacer Tetris (4 líneas) */
+    @keyframes boardShake {
+      0%, 100% { transform: translate(0, 0); }
+      20% { transform: translate(-4px, 2px); }
+      40% { transform: translate(4px, -2px); }
+      60% { transform: translate(-3px, -1px); }
+      80% { transform: translate(3px, 1px); }
+    }
+    .canvas-wrapper.shake {
+      animation: boardShake 0.28s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+    }
+  </style>
+</head>
+<body data-theme="modern">
+
+  <!-- Escenario decorativo Frutiger Aero (Cielo, sol, cintas aurora, nubes, colinas y burbujas) -->
+  <div class="aero-scenery" aria-hidden="true">
+    <div class="aero-sun"></div>
+    <div class="aero-swoosh"></div>
+    <div class="aero-swoosh aero-swoosh-2"></div>
+    <div class="aero-cloud" style="width: 240px; height: 75px; top: 10%; left: -10%; animation-duration: 42s;"></div>
+    <div class="aero-cloud" style="width: 310px; height: 95px; top: 22%; left: 30%; animation-duration: 54s; animation-delay: -18s;"></div>
+    <div class="aero-cloud" style="width: 200px; height: 65px; top: 15%; left: 65%; animation-duration: 48s; animation-delay: -9s;"></div>
+    <div class="bubble" style="width: 135px; height: 135px; left: 5%; top: 20%; animation-delay: 0s;"></div>
+    <div class="bubble" style="width: 78px; height: 78px; left: 15%; bottom: 18%; animation-delay: 2.8s;"></div>
+    <div class="bubble" style="width: 165px; height: 165px; right: 6%; top: 22%; animation-delay: 1.4s;"></div>
+    <div class="bubble" style="width: 92px; height: 92px; right: 17%; bottom: 20%; animation-delay: 4.2s;"></div>
+    <div class="bubble" style="width: 54px; height: 54px; left: 26%; top: 12%; animation-delay: 3.5s;"></div>
+    <svg class="aero-hills" viewBox="0 0 1440 320" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="aeroHillBack" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#7cb342" stop-opacity="0.85"/>
+          <stop offset="100%" stop-color="#33691e" stop-opacity="0.95"/>
+        </linearGradient>
+        <linearGradient id="aeroHillFront" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#9ccc65"/>
+          <stop offset="45%" stop-color="#689f38"/>
+          <stop offset="100%" stop-color="#2e7d32"/>
+        </linearGradient>
+      </defs>
+      <path fill="url(#aeroHillBack)" d="M0,170 C360,90 720,240 1080,140 C1260,95 1380,120 1440,140 L1440,320 L0,320 Z"></path>
+      <path fill="url(#aeroHillFront)" d="M0,210 C320,270 680,120 1060,190 C1250,225 1370,185 1440,175 L1440,320 L0,320 Z"></path>
+    </svg>
+  </div>
+
+  <!-- Orbes luminosos para tema Cristal -->
+  <div class="crystal-orbs" aria-hidden="true">
+    <div style="position:absolute; width:380px; height:380px; border-radius:50%; background:radial-gradient(circle, rgba(56,189,248,0.28), transparent 70%); top:-60px; left:8%;"></div>
+    <div style="position:absolute; width:420px; height:420px; border-radius:50%; background:radial-gradient(circle, rgba(125,211,252,0.22), transparent 70%); bottom:-80px; right:8%;"></div>
+  </div>
+
+  <!-- Líneas de escaneo CRT para Clásico 1984 -->
+  <div class="crt-scanlines" aria-hidden="true"></div>
+
+  <!-- Estructura principal -->
+  <main class="shell-frame">
+    <!-- Barra superior: Título, Selector de Estética y Audio -->
+    <header class="top-bar">
+      <div class="brand-group">
+        <span class="brand-title">TETRIS CLÁSICO</span>
+      </div>
+
+      <div class="controls-bar">
+        <label for="theme-selector" class="theme-label">Estética:</label>
+        <select id="theme-selector" class="theme-select" aria-label="Seleccionar estética del juego">
+          <option value="modern">Moderno</option>
+          <option value="gameboy">Game Boy Clásico (1989)</option>
+          <option value="cyberpunk">Cyberpunk</option>
+          <option value="frutiger">Frutiger Aero</option>
+          <option value="wood">Madera</option>
+          <option value="crystal">Cristal</option>
+          <option value="soviet">Clásico 1984 (Soviético)</option>
+        </select>
+
+        <button id="mute-btn" class="icon-btn" type="button" title="Silenciar o activar sonido (Tecla M)">
+          🔊 Sonido: ON
+        </button>
+      </div>
+    </header>
+
+    <!-- Arena de juego: Estadísticas | Tablero 10x20 | Siguiente y Controles -->
+    <section class="game-arena">
+      <!-- Columna izquierda: Puntuación, Récord, Nivel, Líneas -->
+      <aside class="side-column">
+        <div class="panel-card">
+          <h2 class="panel-heading">Estadísticas</h2>
+          <div class="stat-row">
+            <div class="stat-item">
+              <span class="stat-label">Puntuación</span>
+              <span id="score-val" class="stat-value">0</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-label">Récord</span>
+              <span id="highscore-val" class="stat-value">0</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-label">Nivel</span>
+              <span id="level-val" class="stat-value">1</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-label">Líneas</span>
+              <span id="lines-val" class="stat-value">0</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Centro: Canvas del tablero clásico -->
+      <div id="board-container" class="canvas-wrapper">
+        <canvas id="tetris-board"></canvas>
+
+        <div id="board-overlay" class="board-overlay">
+          <div id="overlay-title" class="overlay-title">TETRIS 1984</div>
+          <p id="overlay-sub" class="overlay-sub">
+            Jugabilidad 100% clásica. Cambia la estética en cualquier momento sin perder tu partida.
+          </p>
+          <button id="start-btn" class="primary-btn" type="button">JUGAR (ENTER)</button>
+        </div>
+      </div>
+
+      <!-- Columna derecha: Siguiente pieza y Guía de teclado -->
+      <aside class="side-column">
+        <div class="panel-card">
+          <h2 class="panel-heading">Siguiente</h2>
+          <div class="next-canvas-box">
+            <canvas id="next-piece-canvas" width="120" height="96"></canvas>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <h2 class="panel-heading">Controles Teclado</h2>
+          <ul class="key-list">
+            <li class="key-item">
+              <span>Mover</span>
+              <span class="kbd-badge">← → / A D</span>
+            </li>
+            <li class="key-item">
+              <span>Rotar Horario</span>
+              <span class="kbd-badge">↑ / W / X</span>
+            </li>
+            <li class="key-item">
+              <span>Rotar Antihor.</span>
+              <span class="kbd-badge">Z / Ctrl</span>
+            </li>
+            <li class="key-item">
+              <span>Caída Suave</span>
+              <span class="kbd-badge">↓ / S</span>
+            </li>
+            <li class="key-item">
+              <span>Caída Rápida</span>
+              <span class="kbd-badge">Espacio</span>
+            </li>
+            <li class="key-item">
+              <span>Pausa / Sonido</span>
+              <span class="kbd-badge">P / M</span>
+            </li>
+          </ul>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <script>
+    /**
+     * ============================================================================
+     * MOTOR DE AUDIO PROCEDURAL POR ESTÉTICA (WEB AUDIO API)
+     * ============================================================================
+     */
+    class ThemeSoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+        this.theme = 'modern';
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) {
+            this.ctx = new AudioCtx();
+          }
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      setTheme(theme) {
+        this.theme = theme;
+      }
+
+      toggleMute() {
+        this.muted = !this.muted;
+        return this.muted;
+      }
+
+      playTone(freq, duration, type = 'sine', gainVal = 0.14, slideTo = null, delay = 0) {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (slideTo) {
+          osc.frequency.exponentialRampToValueAtTime(Math.max(20, slideTo), now + duration);
+        }
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(gainVal, now + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      }
+
+      play(event, extra = 1) {
+        if (this.muted) return;
+
+        switch (this.theme) {
+          case 'gameboy':
+            if (event === 'move') this.playTone(520, 0.045, 'square', 0.08);
+            if (event === 'rotate') this.playTone(660, 0.07, 'square', 0.09, 980);
+            if (event === 'softDrop') this.playTone(300, 0.03, 'square', 0.06);
+            if (event === 'hardDrop') this.playTone(220, 0.11, 'square', 0.12, 85);
+            if (event === 'lock') this.playTone(170, 0.06, 'triangle', 0.12, 95);
+            if (event === 'clear') {
+              const notes = extra === 4 ? [523, 659, 784, 1046, 1318] : [587, 784, 1046];
+              notes.forEach((n, i) => this.playTone(n, 0.09, 'square', 0.1, null, i * 0.06));
+            }
+            if (event === 'levelUp') {
+              [440, 554, 659, 880].forEach((n, i) => this.playTone(n, 0.1, 'square', 0.1, null, i * 0.07));
+            }
+            if (event === 'gameOver') {
+              [440, 392, 349, 311, 261].forEach((n, i) => this.playTone(n, 0.16, 'square', 0.11, null, i * 0.14));
+            }
+            break;
+
+          case 'cyberpunk':
+            if (event === 'move') this.playTone(240, 0.05, 'sawtooth', 0.08, 320);
+            if (event === 'rotate') this.playTone(420, 0.09, 'sawtooth', 0.1, 880);
+            if (event === 'softDrop') this.playTone(180, 0.03, 'sawtooth', 0.06);
+            if (event === 'hardDrop') this.playTone(150, 0.16, 'sawtooth', 0.16, 42);
+            if (event === 'lock') this.playTone(110, 0.08, 'square', 0.12, 55);
+            if (event === 'clear') {
+              const arp = extra === 4 ? [330, 440, 659, 880, 1318] : [330, 494, 659];
+              arp.forEach((n, i) => this.playTone(n, 0.14, 'sawtooth', 0.11, n * 1.04, i * 0.055));
+            }
+            if (event === 'levelUp') {
+              [220, 440, 660, 880].forEach((n, i) => this.playTone(n, 0.14, 'sawtooth', 0.11, null, i * 0.06));
+            }
+            if (event === 'gameOver') {
+              this.playTone(260, 0.65, 'sawtooth', 0.15, 45);
+            }
+            break;
+
+          case 'frutiger':
+            if (event === 'move') this.playTone(680, 0.06, 'sine', 0.09, 820);
+            if (event === 'rotate') this.playTone(540, 0.11, 'sine', 0.12, 1080);
+            if (event === 'softDrop') this.playTone(480, 0.04, 'sine', 0.07);
+            if (event === 'hardDrop') this.playTone(360, 0.14, 'sine', 0.14, 140);
+            if (event === 'lock') this.playTone(420, 0.08, 'sine', 0.11, 290);
+            if (event === 'clear') {
+              const bubbles = extra === 4 ? [523, 659, 784, 1046, 1318, 1568] : [587, 740, 880, 1174];
+              bubbles.forEach((n, i) => this.playTone(n, 0.16, 'sine', 0.12, n * 1.12, i * 0.05));
+            }
+            if (event === 'levelUp') {
+              [523, 659, 784, 1046].forEach((n, i) => this.playTone(n, 0.18, 'triangle', 0.12, null, i * 0.07));
+            }
+            if (event === 'gameOver') {
+              [659, 587, 523, 440, 392].forEach((n, i) => this.playTone(n, 0.22, 'sine', 0.12, null, i * 0.14));
+            }
+            break;
+
+          case 'wood':
+            if (event === 'move') this.playTone(290, 0.045, 'triangle', 0.13, 190);
+            if (event === 'rotate') this.playTone(390, 0.06, 'triangle', 0.14, 260);
+            if (event === 'softDrop') this.playTone(230, 0.03, 'triangle', 0.09, 170);
+            if (event === 'hardDrop') this.playTone(165, 0.12, 'triangle', 0.2, 68);
+            if (event === 'lock') this.playTone(195, 0.07, 'triangle', 0.16, 95);
+            if (event === 'clear') {
+              const marimba = extra === 4 ? [392, 494, 587, 784, 987] : [392, 494, 587];
+              marimba.forEach((n, i) => this.playTone(n, 0.13, 'triangle', 0.15, null, i * 0.06));
+            }
+            if (event === 'levelUp') {
+              [330, 440, 554, 659].forEach((n, i) => this.playTone(n, 0.14, 'triangle', 0.14, null, i * 0.07));
+            }
+            if (event === 'gameOver') {
+              [330, 294, 262, 220, 196].forEach((n, i) => this.playTone(n, 0.18, 'triangle', 0.15, null, i * 0.13));
+            }
+            break;
+
+          case 'crystal':
+            if (event === 'move') this.playTone(1180, 0.06, 'sine', 0.07, 1260);
+            if (event === 'rotate') this.playTone(1320, 0.11, 'sine', 0.09, 1760);
+            if (event === 'softDrop') this.playTone(920, 0.04, 'sine', 0.05);
+            if (event === 'hardDrop') this.playTone(880, 0.18, 'sine', 0.11, 330);
+            if (event === 'lock') this.playTone(1046, 0.09, 'sine', 0.08, 784);
+            if (event === 'clear') {
+              const chimes = extra === 4 ? [1046, 1318, 1568, 2093, 2637] : [1046, 1318, 1568];
+              chimes.forEach((n, i) => this.playTone(n, 0.24, 'sine', 0.09, null, i * 0.06));
+            }
+            if (event === 'levelUp') {
+              [880, 1108, 1318, 1760].forEach((n, i) => this.playTone(n, 0.22, 'sine', 0.09, null, i * 0.07));
+            }
+            if (event === 'gameOver') {
+              [1318, 1174, 1046, 880, 784].forEach((n, i) => this.playTone(n, 0.28, 'sine', 0.09, null, i * 0.15));
+            }
+            break;
+
+          case 'soviet':
+            if (event === 'move') this.playTone(820, 0.022, 'square', 0.07);
+            if (event === 'rotate') this.playTone(1020, 0.032, 'square', 0.08);
+            if (event === 'softDrop') this.playTone(620, 0.018, 'square', 0.05);
+            if (event === 'hardDrop') this.playTone(440, 0.07, 'square', 0.1, 180);
+            if (event === 'lock') this.playTone(340, 0.04, 'square', 0.09);
+            if (event === 'clear') {
+              const beeps = extra === 4 ? [800, 1000, 1200, 1500] : [800, 1100];
+              beeps.forEach((n, i) => this.playTone(n, 0.06, 'square', 0.09, null, i * 0.055));
+            }
+            if (event === 'levelUp') {
+              [700, 900, 1100, 1400].forEach((n, i) => this.playTone(n, 0.07, 'square', 0.09, null, i * 0.06));
+            }
+            if (event === 'gameOver') {
+              [500, 400, 300, 200].forEach((n, i) => this.playTone(n, 0.14, 'square', 0.1, null, i * 0.14));
+            }
+            break;
+
+          case 'modern':
+          default:
+            if (event === 'move') this.playTone(380, 0.045, 'triangle', 0.09, 430);
+            if (event === 'rotate') this.playTone(520, 0.075, 'triangle', 0.11, 740);
+            if (event === 'softDrop') this.playTone(290, 0.03, 'sine', 0.07);
+            if (event === 'hardDrop') this.playTone(210, 0.12, 'triangle', 0.15, 75);
+            if (event === 'lock') this.playTone(185, 0.06, 'sine', 0.12, 110);
+            if (event === 'clear') {
+              const chord = extra === 4 ? [523, 659, 784, 1046, 1318] : [523, 659, 784];
+              chord.forEach((n, i) => this.playTone(n, 0.14, 'triangle', 0.12, null, i * 0.055));
+            }
+            if (event === 'levelUp') {
+              [440, 554, 659, 880].forEach((n, i) => this.playTone(n, 0.14, 'triangle', 0.11, null, i * 0.065));
+            }
+            if (event === 'gameOver') {
+              [440, 392, 349, 293, 261].forEach((n, i) => this.playTone(n, 0.18, 'triangle', 0.12, null, i * 0.13));
+            }
+            break;
+        }
+      }
+    }
+
+    /**
+     * ============================================================================
+     * CONFIGURACIÓN CLÁSICA DE PIEZAS Y PALETAS POR TEMA
+     * ============================================================================
+     */
+    const COLS = 10;
+    const ROWS = 20;
+
+    // Las 7 piezas tradicionales (I, J, L, O, S, T, Z)
+    const TETROMINOES = {
+      I: [
+        [0, 0, 0, 0],
+        [1, 1, 1, 1],
+        [0, 0, 0, 0],
+        [0, 0, 0, 0]
+      ],
+      J: [
+        [2, 0, 0],
+        [2, 2, 2],
+        [0, 0, 0]
+      ],
+      L: [
+        [0, 0, 3],
+        [3, 3, 3],
+        [0, 0, 0]
+      ],
+      O: [
+        [4, 4],
+        [4, 4]
+      ],
+      S: [
+        [0, 5, 5],
+        [5, 5, 0],
+        [0, 0, 0]
+      ],
+      T: [
+        [0, 6, 0],
+        [6, 6, 6],
+        [0, 0, 0]
+      ],
+      Z: [
+        [7, 7, 0],
+        [0, 7, 7],
+        [0, 0, 0]
+      ]
+    };
+
+    const PIECE_KEYS = ['I', 'J', 'L', 'O', 'S', 'T', 'Z'];
+
+    const THEME_PALETTES = {
+      modern: {
+        bg: '#0b1120',
+        grid: 'rgba(148, 163, 184, 0.13)',
+        colors: [null, '#06b6d4', '#3b82f6', '#f97316', '#eab308', '#22c55e', '#a855f7', '#ef4444']
+      },
+      gameboy: {
+        bg: '#9bbc0f',
+        grid: 'rgba(15, 56, 15, 0.12)',
+        colors: [null, '#306230', '#0f380f', '#306230', '#8bac0f', '#306230', '#0f380f', '#306230']
+      },
+      cyberpunk: {
+        bg: '#070510',
+        grid: 'rgba(0, 243, 255, 0.12)',
+        colors: [null, '#00f3ff', '#3b82f6', '#ff8800', '#fcee0a', '#00ff9f', '#d946ef', '#ff2a85']
+      },
+      frutiger: {
+        bg: '#0c3458',
+        grid: 'rgba(186, 230, 253, 0.16)',
+        colors: [null, '#00e5ff', '#2979ff', '#ff9100', '#ffd600', '#00e676', '#d500f9', '#ff1744']
+      },
+      wood: {
+        bg: '#231107',
+        grid: 'rgba(253, 244, 227, 0.08)',
+        colors: [null, '#d4a373', '#8c5828', '#c86d25', '#e9c46a', '#9ab07a', '#9e5b2c', '#b8332a']
+      },
+      crystal: {
+        bg: '#081222',
+        grid: 'rgba(125, 211, 252, 0.12)',
+        colors: [null, '#38bdf8', '#60a5fa', '#fb923c', '#facc15', '#4ade80', '#c084fc', '#f87171']
+      },
+      soviet: {
+        bg: '#000800',
+        grid: 'rgba(51, 255, 51, 0.08)',
+        colors: [null, '#33ff33', '#33ff33', '#33ff33', '#33ff33', '#33ff33', '#33ff33', '#33ff33']
+      }
+    };
+
+    /**
+     * ============================================================================
+     * SISTEMA DE PARTÍCULAS Y EFECTOS POR ESTÉTICA
+     * ============================================================================
+     */
+    class VisualFXManager {
+      constructor() {
+        this.particles = [];
+        this.rowFlashes = [];
+        this.floatingTexts = [];
+        this.ambientParticles = [];
+        this.ambientReady = false;
+      }
+
+      initAmbient(width, height) {
+        this.ambientParticles = [];
+        for (let i = 0; i < 24; i++) {
+          this.ambientParticles.push({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            size: 1.5 + Math.random() * 3.5,
+            vx: (Math.random() - 0.5) * 14,
+            vy: -10 - Math.random() * 20,
+            phase: Math.random() * Math.PI * 2,
+            char: ['[', ']', '*', '+', '0', '1'][Math.floor(Math.random() * 6)]
+          });
+        }
+        this.ambientReady = true;
+      }
+
+      spawnLineClearFX(clearedRows, boardSnapshot, blockSize, theme, pointsEarned) {
+        const palette = THEME_PALETTES[theme];
+        const boardWidth = COLS * blockSize;
+
+        clearedRows.forEach(rowY => {
+          this.rowFlashes.push({
+            y: rowY * blockSize,
+            height: blockSize,
+            width: boardWidth,
+            life: 1.0,
+            decay: 3.2
+          });
+
+          for (let colX = 0; colX < COLS; colX++) {
+            const colorId = boardSnapshot[rowY][colX] || 1;
+            const color = palette.colors[colorId];
+            const centerX = (colX + 0.5) * blockSize;
+            const centerY = (rowY + 0.5) * blockSize;
+            const count = clearedRows.length === 4 ? 7 : 4;
+
+            for (let i = 0; i < count; i++) {
+              const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.7;
+              const speed = (65 + Math.random() * 145) * (clearedRows.length === 4 ? 1.25 : 1);
+              this.particles.push({
+                x: centerX + (Math.random() - 0.5) * (blockSize * 0.5),
+                y: centerY + (Math.random() - 0.5) * (blockSize * 0.5),
+                vx: Math.cos(angle) * speed,
+                vy: Math.sin(angle) * speed - 45,
+                gravity: theme === 'frutiger' ? -55 : (theme === 'cyberpunk' ? 90 : 280),
+                size: 3 + Math.random() * (blockSize * 0.22),
+                rotation: Math.random() * Math.PI * 2,
+                vRot: (Math.random() - 0.5) * 10,
+                life: 1.0,
+                decay: 1.15 + Math.random() * 0.65,
+                color,
+                symbol: ['[', ']', '*', '+'][Math.floor(Math.random() * 4)]
+              });
+            }
+          }
+        });
+
+        const avgRow = clearedRows.reduce((a, b) => a + b, 0) / clearedRows.length;
+        const labelText = clearedRows.length === 4
+          ? `¡TETRIS! +${pointsEarned}`
+          : `+${pointsEarned}`;
+
+        this.floatingTexts.push({
+          text: labelText,
+          x: boardWidth / 2,
+          y: Math.max(blockSize * 1.5, avgRow * blockSize),
+          vy: -42,
+          life: 1.0,
+          decay: 0.9,
+          isTetris: clearedRows.length === 4
+        });
+      }
+
+      spawnLandingFX(piece, blockSize, theme, isHardDrop = false) {
+        const palette = THEME_PALETTES[theme];
+        const countPerCell = isHardDrop ? 3 : 1;
+
+        piece.matrix.forEach((row, rY) => {
+          row.forEach((val, rX) => {
+            if (val !== 0) {
+              const color = palette.colors[val];
+              const px = (piece.x + rX + 0.5) * blockSize;
+              const py = (piece.y + rY + 1) * blockSize;
+              for (let i = 0; i < countPerCell; i++) {
+                this.particles.push({
+                  x: px + (Math.random() - 0.5) * blockSize * 0.8,
+                  y: py,
+                  vx: (Math.random() - 0.5) * 75,
+                  vy: -20 - Math.random() * 55,
+                  gravity: theme === 'frutiger' ? -30 : 180,
+                  size: 2.2 + Math.random() * 2.8,
+                  rotation: Math.random() * Math.PI,
+                  vRot: (Math.random() - 0.5) * 6,
+                  life: 0.85,
+                  decay: 2.2,
+                  color,
+                  symbol: '*'
+                });
+              }
+            }
+          });
+        });
+      }
+
+      update(dt, width, height, theme) {
+        if (!this.ambientReady) {
+          this.initAmbient(width, height);
+        }
+
+        this.ambientParticles.forEach(p => {
+          p.phase += dt * 2.2;
+          if (theme === 'frutiger') {
+            p.y += p.vy * dt;
+            p.x += Math.sin(p.phase) * 14 * dt;
+          } else if (theme === 'cyberpunk') {
+            p.y -= p.vy * 1.3 * dt;
+            p.x += Math.cos(p.phase) * 8 * dt;
+          } else {
+            p.y += p.vy * 0.45 * dt;
+            p.x += p.vx * dt;
+          }
+
+          if (p.y < -10) { p.y = height + 10; p.x = Math.random() * width; }
+          if (p.y > height + 10) { p.y = -10; p.x = Math.random() * width; }
+          if (p.x < -10) p.x = width + 10;
+          if (p.x > width + 10) p.x = -10;
+        });
+
+        for (let i = this.rowFlashes.length - 1; i >= 0; i--) {
+          this.rowFlashes[i].life -= this.rowFlashes[i].decay * dt;
+          if (this.rowFlashes[i].life <= 0) this.rowFlashes.splice(i, 1);
+        }
+
+        for (let i = this.particles.length - 1; i >= 0; i--) {
+          const p = this.particles[i];
+          p.vy += p.gravity * dt;
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.rotation += p.vRot * dt;
+          p.life -= p.decay * dt;
+          if (p.life <= 0) this.particles.splice(i, 1);
+        }
+
+        for (let i = this.floatingTexts.length - 1; i >= 0; i--) {
+          const ft = this.floatingTexts[i];
+          ft.y += ft.vy * dt;
+          ft.vy *= 0.96;
+          ft.life -= ft.decay * dt;
+          if (ft.life <= 0) this.floatingTexts.splice(i, 1);
+        }
+      }
+
+      drawAmbient(ctx, theme) {
+        ctx.save();
+        this.ambientParticles.forEach(p => {
+          if (theme === 'frutiger') {
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
+            ctx.fillStyle = 'rgba(125, 211, 252, 0.14)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.size * 1.3, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          } else if (theme === 'cyberpunk') {
+            ctx.fillStyle = p.size > 3 ? 'rgba(0, 243, 255, 0.22)' : 'rgba(255, 0, 127, 0.22)';
+            ctx.fillRect(p.x, p.y, 1.5, p.size * 3.2);
+          } else if (theme === 'wood') {
+            ctx.fillStyle = 'rgba(251, 191, 36, 0.16)';
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.size * 0.85, 0, Math.PI * 2);
+            ctx.fill();
+          } else if (theme === 'crystal') {
+            ctx.fillStyle = 'rgba(224, 242, 254, 0.2)';
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.phase);
+            ctx.fillRect(-p.size, -p.size, p.size * 2, p.size * 2);
+            ctx.restore();
+          } else if (theme === 'soviet') {
+            ctx.fillStyle = 'rgba(51, 255, 51, 0.18)';
+            ctx.font = '12px "VT323", monospace';
+            ctx.fillText(p.char, p.x, p.y);
+          } else if (theme === 'modern') {
+            ctx.fillStyle = 'rgba(148, 163, 184, 0.12)';
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.size * 0.7, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        });
+        ctx.restore();
+      }
+
+      drawForeground(ctx, theme) {
+        ctx.save();
+
+        // 1. Destellos de filas completadas
+        this.rowFlashes.forEach(rf => {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, rf.life);
+          if (theme === 'gameboy') {
+            ctx.fillStyle = rf.life > 0.5 ? '#0f380f' : '#9bbc0f';
+          } else if (theme === 'soviet') {
+            ctx.fillStyle = '#33ff33';
+          } else if (theme === 'cyberpunk') {
+            ctx.fillStyle = '#00f3ff';
+            ctx.shadowColor = '#ff007f';
+            ctx.shadowBlur = 18;
+          } else {
+            ctx.fillStyle = '#ffffff';
+          }
+          const expand = (1 - rf.life) * 8;
+          ctx.fillRect(0, rf.y - expand / 2, rf.width, rf.height + expand);
+          ctx.restore();
+        });
+
+        // 2. Partículas por estética
+        this.particles.forEach(p => {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.life);
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rotation);
+
+          if (theme === 'gameboy') {
+            ctx.rotate(-p.rotation);
+            ctx.fillStyle = p.life > 0.45 ? '#0f380f' : '#306230';
+            const s = Math.max(3, Math.round(p.size));
+            ctx.fillRect(-s / 2, -s / 2, s, s);
+          } else if (theme === 'cyberpunk') {
+            ctx.shadowColor = p.color;
+            ctx.shadowBlur = 8;
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-p.size * 1.4, -1.5, p.size * 2.8, 3);
+          } else if (theme === 'frutiger') {
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
+            ctx.strokeStyle = p.color;
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.arc(0, 0, p.size * 0.9, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          } else if (theme === 'wood') {
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-p.size * 1.2, -p.size * 0.35, p.size * 2.4, p.size * 0.7);
+          } else if (theme === 'crystal') {
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+            ctx.strokeStyle = p.color;
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.moveTo(0, -p.size);
+            ctx.lineTo(p.size * 0.85, p.size * 0.7);
+            ctx.lineTo(-p.size * 0.85, p.size * 0.7);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          } else if (theme === 'soviet') {
+            ctx.rotate(-p.rotation);
+            ctx.fillStyle = '#33ff33';
+            ctx.font = 'bold 15px "VT323", monospace';
+            ctx.fillText(p.symbol, 0, 0);
+          } else {
+            // Moderno: destellos geométricos
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+          }
+
+          ctx.restore();
+        });
+
+        // 3. Textos flotantes de puntuación
+        this.floatingTexts.forEach(ft => {
+          ctx.save();
+          ctx.globalAlpha = Math.min(1, ft.life * 1.3);
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+
+          const fontSize = ft.isTetris ? 20 : 15;
+          if (theme === 'gameboy') {
+            ctx.font = `bold ${ft.isTetris ? 12 : 10}px "Press Start 2P", monospace`;
+            ctx.fillStyle = '#0f380f';
+          } else if (theme === 'soviet') {
+            ctx.font = `bold ${ft.isTetris ? 26 : 20}px "VT323", monospace`;
+            ctx.fillStyle = '#33ff33';
+            ctx.shadowColor = '#33ff33';
+            ctx.shadowBlur = 8;
+          } else if (theme === 'cyberpunk') {
+            ctx.font = `900 ${fontSize}px "Orbitron", sans-serif`;
+            ctx.fillStyle = ft.isTetris ? '#fcee0a' : '#00f3ff';
+            ctx.shadowColor = '#ff007f';
+            ctx.shadowBlur = 10;
+          } else {
+            ctx.font = `800 ${fontSize}px "Plus Jakarta Sans", sans-serif`;
+            ctx.fillStyle = ft.isTetris ? '#fde047' : '#ffffff';
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.85)';
+            ctx.shadowBlur = 6;
+          }
+
+          ctx.fillText(ft.text, ft.x, ft.y);
+          ctx.restore();
+        });
+
+        ctx.restore();
+      }
+    }
+
+    /**
+     * ============================================================================
+     * RENDERIZADO DE BLOQUES POR ESTÉTICA Y LÓGICA CLÁSICA DE TETRIS
+     * ============================================================================
+     */
+    const boardCanvas = document.getElementById('tetris-board');
+    const boardCtx = boardCanvas.getContext('2d');
+    const nextCanvas = document.getElementById('next-piece-canvas');
+    const nextCtx = nextCanvas.getContext('2d');
+    const boardContainer = document.getElementById('board-container');
+
+    const sound = new ThemeSoundEngine();
+    const vfx = new VisualFXManager();
+
+    let currentTheme = 'modern';
+    let blockSize = 28;
+    let board = createEmptyBoard();
+    let bag = [];
+    let currentPiece = null;
+    let nextPieceType = null;
+
+    let score = 0;
+    let highScore = parseInt(localStorage.getItem('tetris_classic_highscore') || '0', 10);
+    let level = 1;
+    let lines = 0;
+
+    let isRunning = false;
+    let isPaused = false;
+    let isGameOver = false;
+    let hitStopTimer = 0;
+    let lastTime = 0;
+    let dropCounter = 0;
+    let animFrameId = null;
+
+    // Control de repetición lateral (DAS / ARR)
+    const keyState = {
+      left: false,
+      right: false,
+      down: false,
+      dasTimer: 0,
+      arrTimer: 0,
+      lastDir: 0
+    };
+    const DAS_DELAY = 150;
+    const ARR_RATE = 45;
+
+    function createEmptyBoard() {
+      return Array.from({ length: ROWS }, () => Array(COLS).fill(0));
+    }
+
+    function refillBag() {
+      const newBag = [...PIECE_KEYS];
+      for (let i = newBag.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [newBag[i], newBag[j]] = [newBag[j], newBag[i]];
+      }
+      bag.push(...newBag);
+    }
+
+    function pullFromBag() {
+      if (bag.length < 4) refillBag();
+      return bag.shift();
+    }
+
+    function cloneMatrix(matrix) {
+      return matrix.map(row => [...row]);
+    }
+
+    function rotateMatrix(matrix, dir) {
+      const N = matrix.length;
+      const res = Array.from({ length: N }, () => Array(N).fill(0));
+      for (let y = 0; y < N; y++) {
+        for (let x = 0; x < N; x++) {
+          if (dir > 0) {
+            res[x][N - 1 - y] = matrix[y][x];
+          } else {
+            res[N - 1 - x][y] = matrix[y][x];
+          }
+        }
+      }
+      return res;
+    }
+
+    function collide(grid, piece) {
+      const m = piece.matrix;
+      for (let y = 0; y < m.length; y++) {
+        for (let x = 0; x < m[y].length; x++) {
+          if (m[y][x] !== 0) {
+            const newX = piece.x + x;
+            const newY = piece.y + y;
+            if (newX < 0 || newX >= COLS || newY >= ROWS) {
+              return true;
+            }
+            if (newY >= 0 && grid[newY][newX] !== 0) {
+              return true;
+            }
+          }
+        }
+      }
+      return false;
+    }
+
+    function merge(grid, piece) {
+      piece.matrix.forEach((row, y) => {
+        row.forEach((val, x) => {
+          if (val !== 0 && piece.y + y >= 0) {
+            grid[piece.y + y][piece.x + x] = val;
+          }
+        });
+      });
+    }
+
+    function getDropInterval() {
+      return Math.max(85, 850 * Math.pow(0.86, level - 1));
+    }
+
+    // Dibujo especializado de cada bloque según la estética activa
+    function drawStyledBlock(ctx, px, py, size, colorId, theme) {
+      const palette = THEME_PALETTES[theme];
+      const baseColor = palette.colors[colorId];
+      if (!baseColor) return;
+
+      ctx.save();
+
+      if (theme === 'soviet') {
+        // Clásico 1984 Elektronika 60: caracteres ASCII "[ ]" en fósforo verde
+        ctx.fillStyle = '#001400';
+        ctx.fillRect(px + 1, py + 1, size - 2, size - 2);
+        ctx.fillStyle = '#33ff33';
+        ctx.shadowColor = '#33ff33';
+        ctx.shadowBlur = 6;
+        ctx.font = `bold ${Math.floor(size * 0.72)}px "VT323", monospace`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('[ ]', px + size / 2, py + size / 2 + 1);
+      } else if (theme === 'gameboy') {
+        // Game Boy 1989 DMG-01: pixel art estricto de 4 tonos
+        const pad = 1;
+        ctx.fillStyle = '#0f380f';
+        ctx.fillRect(px + pad, py + pad, size - pad * 2, size - pad * 2);
+
+        ctx.fillStyle = baseColor;
+        ctx.fillRect(px + 3, py + 3, size - 6, size - 6);
+
+        ctx.fillStyle = '#9bbc0f';
+        ctx.fillRect(px + 3, py + 3, size - 6, 2);
+        ctx.fillRect(px + 3, py + 3, 2, size - 6);
+
+        ctx.fillStyle = '#0f380f';
+        const inner = Math.max(4, Math.floor(size * 0.34));
+        const offset = Math.floor((size - inner) / 2);
+        ctx.fillRect(px + offset, py + offset, inner, inner);
+      } else if (theme === 'cyberpunk') {
+        // Cyberpunk: núcleo oscuro con borde neón brillante y resplandor
+        ctx.fillStyle = '#0b0719';
+        ctx.fillRect(px + 1.5, py + 1.5, size - 3, size - 3);
+
+        ctx.strokeStyle = baseColor;
+        ctx.lineWidth = 2.2;
+        ctx.shadowColor = baseColor;
+        ctx.shadowBlur = 9;
+        ctx.strokeRect(px + 2.5, py + 2.5, size - 5, size - 5);
+
+        ctx.fillStyle = baseColor;
+        ctx.globalAlpha = 0.35;
+        ctx.fillRect(px + 5, py + 5, size - 10, size - 10);
+      } else if (theme === 'frutiger') {
+        // Frutiger Aero: cápsula gel/agua brillante con reflejo especular superior
+        const r = Math.max(4, size * 0.22);
+        roundRectPath(ctx, px + 1, py + 1, size - 2, size - 2, r);
+        const grad = ctx.createLinearGradient(px, py, px, py + size);
+        grad.addColorStop(0, lightenColor(baseColor, 45));
+        grad.addColorStop(0.5, baseColor);
+        grad.addColorStop(1, darkenColor(baseColor, 35));
+        ctx.fillStyle = grad;
+        ctx.fill();
+
+        // Reflejo glossy superior
+        roundRectPath(ctx, px + 3, py + 2.5, size - 6, (size - 4) * 0.44, r * 0.7);
+        const gloss = ctx.createLinearGradient(px, py, px, py + size * 0.5);
+        gloss.addColorStop(0, 'rgba(255,255,255,0.85)');
+        gloss.addColorStop(1, 'rgba(255,255,255,0.12)');
+        ctx.fillStyle = gloss;
+        ctx.fill();
+
+        ctx.strokeStyle = 'rgba(255,255,255,0.75)';
+        ctx.lineWidth = 1;
+        roundRectPath(ctx, px + 1.5, py + 1.5, size - 3, size - 3, r);
+        ctx.stroke();
+      } else if (theme === 'wood') {
+        // Madera tallada: vetas horizontales y bisel cálido
+        ctx.fillStyle = baseColor;
+        ctx.fillRect(px + 1, py + 1, size - 2, size - 2);
+
+        // Vetas sutiles
+        ctx.fillStyle = 'rgba(28, 12, 4, 0.22)';
+        ctx.fillRect(px + 3, py + size * 0.28, size - 6, 1.5);
+        ctx.fillRect(px + 5, py + size * 0.65, size - 9, 1.5);
+
+        // Bisel superior e inferior
+        ctx.fillStyle = 'rgba(255, 235, 205, 0.28)';
+        ctx.fillRect(px + 1, py + 1, size - 2, 3);
+        ctx.fillStyle = 'rgba(15, 6, 2, 0.45)';
+        ctx.fillRect(px + 1, py + size - 4, size - 2, 3);
+        ctx.strokeStyle = '#1c0d05';
+        ctx.lineWidth = 1.2;
+        ctx.strokeRect(px + 1, py + 1, size - 2, size - 2);
+      } else if (theme === 'crystal') {
+        // Cristal prismático facetado con brillos diagonales
+        ctx.fillStyle = baseColor;
+        ctx.globalAlpha = 0.82;
+        ctx.fillRect(px + 1.5, py + 1.5, size - 3, size - 3);
+
+        // Faceta diagonal superior izquierda
+        ctx.globalAlpha = 0.45;
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.moveTo(px + 2, py + 2);
+        ctx.lineTo(px + size - 2, py + 2);
+        ctx.lineTo(px + 2, py + size - 2);
+        ctx.closePath();
+        ctx.fill();
+
+        // Marco cristalino
+        ctx.globalAlpha = 0.95;
+        ctx.strokeStyle = '#e0f2fe';
+        ctx.lineWidth = 1.4;
+        ctx.strokeRect(px + 2, py + 2, size - 4, size - 4);
+      } else {
+        // Moderno: bisel limpio y luminoso
+        const r = Math.max(3, size * 0.16);
+        roundRectPath(ctx, px + 1.2, py + 1.2, size - 2.4, size - 2.4, r);
+        ctx.fillStyle = baseColor;
+        ctx.fill();
+
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.26)';
+        ctx.fillRect(px + 3, py + 2.5, size - 6, 3);
+
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.22)';
+        ctx.fillRect(px + 3, py + size - 5, size - 6, 3);
+      }
+
+      ctx.restore();
+    }
+
+    function roundRectPath(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function lightenColor(hex, percent) {
+      const num = parseInt(hex.replace('#', ''), 16);
+      const r = Math.min(255, (num >> 16) + percent);
+      const g = Math.min(255, ((num >> 8) & 0x00FF) + percent);
+      const b = Math.min(255, (num & 0x0000FF) + percent);
+      return `rgb(${r},${g},${b})`;
+    }
+
+    function darkenColor(hex, percent) {
+      const num = parseInt(hex.replace('#', ''), 16);
+      const r = Math.max(0, (num >> 16) - percent);
+      const g = Math.max(0, ((num >> 8) & 0x00FF) - percent);
+      const b = Math.max(0, (num & 0x0000FF) - percent);
+      return `rgb(${r},${g},${b})`;
+    }
+
+    function resizeBoardCanvas() {
+      const availableHeight = window.innerHeight - 115;
+      const maxBlockByHeight = Math.floor(availableHeight / ROWS);
+      const maxBlockByWidth = Math.floor((window.innerWidth - 460) / COLS);
+      blockSize = Math.max(18, Math.min(32, maxBlockByHeight, maxBlockByWidth > 18 ? maxBlockByWidth : 32));
+
+      boardCanvas.width = COLS * blockSize;
+      boardCanvas.height = ROWS * blockSize;
+      vfx.initAmbient(boardCanvas.width, boardCanvas.height);
+      draw();
+      drawNextPiece();
+    }
+
+    function drawNextPiece() {
+      const palette = THEME_PALETTES[currentTheme];
+      nextCtx.clearRect(0, 0, nextCanvas.width, nextCanvas.height);
+      nextCtx.fillStyle = palette.bg;
+      nextCtx.fillRect(0, 0, nextCanvas.width, nextCanvas.height);
+
+      if (!nextPieceType) return;
+      const matrix = TETROMINOES[nextPieceType];
+      const previewSize = 22;
+
+      // Calcular límites reales de la pieza para centrarla perfectamente
+      let minX = 4, maxX = 0, minY = 4, maxY = 0;
+      matrix.forEach((row, y) => {
+        row.forEach((val, x) => {
+          if (val !== 0) {
+            minX = Math.min(minX, x);
+            maxX = Math.max(maxX, x);
+            minY = Math.min(minY, y);
+            maxY = Math.max(maxY, y);
+          }
+        });
+      });
+
+      const pieceW = (maxX - minX + 1) * previewSize;
+      const pieceH = (maxY - minY + 1) * previewSize;
+      const offsetX = Math.floor((nextCanvas.width - pieceW) / 2) - minX * previewSize;
+      const offsetY = Math.floor((nextCanvas.height - pieceH) / 2) - minY * previewSize;
+
+      matrix.forEach((row, y) => {
+        row.forEach((val, x) => {
+          if (val !== 0) {
+            drawStyledBlock(
+              nextCtx,
+              offsetX + x * previewSize,
+              offsetY + y * previewSize,
+              previewSize,
+              val,
+              currentTheme
+            );
+          }
+        });
+      });
+    }
+
+    function draw() {
+      const palette = THEME_PALETTES[currentTheme];
+      boardCtx.clearRect(0, 0, boardCanvas.width, boardCanvas.height);
+
+      // Fondo del tablero
+      boardCtx.fillStyle = palette.bg;
+      boardCtx.fillRect(0, 0, boardCanvas.width, boardCanvas.height);
+
+      // Partículas ambientales de la estética
+      vfx.drawAmbient(boardCtx, currentTheme);
+
+      // Cuadrícula sutil
+      boardCtx.strokeStyle = palette.grid;
+      boardCtx.lineWidth = 1;
+      for (let c = 1; c < COLS; c++) {
+        boardCtx.beginPath();
+        boardCtx.moveTo(c * blockSize, 0);
+        boardCtx.lineTo(c * blockSize, boardCanvas.height);
+        boardCtx.stroke();
+      }
+      for (let r = 1; r < ROWS; r++) {
+        boardCtx.beginPath();
+        boardCtx.moveTo(0, r * blockSize);
+        boardCtx.lineTo(boardCanvas.width, r * blockSize);
+        boardCtx.stroke();
+      }
+
+      // Bloques fijados
+      for (let y = 0; y < ROWS; y++) {
+        for (let x = 0; x < COLS; x++) {
+          const val = board[y][x];
+          if (val !== 0) {
+            drawStyledBlock(boardCtx, x * blockSize, y * blockSize, blockSize, val, currentTheme);
+          }
+        }
+      }
+
+      // Pieza actual en caída (SIN pieza fantasma - 100% clásico)
+      if (currentPiece) {
+        currentPiece.matrix.forEach((row, y) => {
+          row.forEach((val, x) => {
+            if (val !== 0 && currentPiece.y + y >= 0) {
+              drawStyledBlock(
+                boardCtx,
+                (currentPiece.x + x) * blockSize,
+                (currentPiece.y + y) * blockSize,
+                blockSize,
+                val,
+                currentTheme
+              );
+            }
+          });
+        });
+      }
+
+      // Efectos en primer plano (destellos, explosiones y puntuación flotante)
+      vfx.drawForeground(boardCtx, currentTheme);
+    }
+
+    function updateStatsUI() {
+      document.getElementById('score-val').textContent = score.toLocaleString('es-ES');
+      if (score > highScore) {
+        highScore = score;
+        localStorage.setItem('tetris_classic_highscore', String(highScore));
+      }
+      document.getElementById('highscore-val').textContent = highScore.toLocaleString('es-ES');
+      document.getElementById('level-val').textContent = level;
+      document.getElementById('lines-val').textContent = lines;
+    }
+
+    function spawnPiece() {
+      const type = nextPieceType || pullFromBag();
+      nextPieceType = pullFromBag();
+      const matrix = cloneMatrix(TETROMINOES[type]);
+
+      currentPiece = {
+        type,
+        matrix,
+        x: Math.floor(COLS / 2) - Math.ceil(matrix[0].length / 2),
+        y: type === 'I' ? -1 : 0
+      };
+
+      drawNextPiece();
+
+      if (collide(board, currentPiece)) {
+        triggerGameOver();
+      }
+    }
+
+    function playerMove(dir) {
+      if (!isRunning || isPaused || isGameOver || !currentPiece) return;
+      currentPiece.x += dir;
+      if (collide(board, currentPiece)) {
+        currentPiece.x -= dir;
+        return false;
+      }
+      sound.play('move');
+      return true;
+    }
+
+    function playerRotate(dir) {
+      if (!isRunning || isPaused || isGameOver || !currentPiece) return;
+      if (currentPiece.type === 'O') return;
+
+      const originalMatrix = currentPiece.matrix;
+      const originalX = currentPiece.x;
+      currentPiece.matrix = rotateMatrix(currentPiece.matrix, dir);
+
+      // Wall-kick básico clásico
+      const kicks = [0, -1, 1, -2, 2];
+      for (const offset of kicks) {
+        currentPiece.x = originalX + offset;
+        if (!collide(board, currentPiece)) {
+          sound.play('rotate');
+          return;
+        }
+      }
+
+      currentPiece.matrix = originalMatrix;
+      currentPiece.x = originalX;
+    }
+
+    function playerDrop(isManualSoftDrop = false) {
+      if (!isRunning || isPaused || isGameOver || !currentPiece) return;
+      currentPiece.y++;
+      if (collide(board, currentPiece)) {
+        currentPiece.y--;
+        lockPiece(false);
+      } else if (isManualSoftDrop) {
+        score += 1;
+        updateStatsUI();
+        sound.play('softDrop');
+      }
+      dropCounter = 0;
+    }
+
+    function playerHardDrop() {
+      if (!isRunning || isPaused || isGameOver || !currentPiece) return;
+      let droppedCells = 0;
+      while (!collide(board, currentPiece)) {
+        currentPiece.y++;
+        droppedCells++;
+      }
+      currentPiece.y--;
+      droppedCells--;
+
+      if (droppedCells > 0) {
+        score += droppedCells * 2;
+        updateStatsUI();
+      }
+      sound.play('hardDrop');
+      lockPiece(true);
+      dropCounter = 0;
+    }
+
+    function lockPiece(fromHardDrop = false) {
+      vfx.spawnLandingFX(currentPiece, blockSize, currentTheme, fromHardDrop);
+      merge(board, currentPiece);
+      if (!fromHardDrop) {
+        sound.play('lock');
+      }
+      sweepLines();
+      spawnPiece();
+    }
+
+    function sweepLines() {
+      const clearedRows = [];
+      const boardSnapshot = board.map(row => [...row]);
+
+      for (let y = ROWS - 1; y >= 0; y--) {
+        if (board[y].every(cell => cell !== 0)) {
+          clearedRows.push(y);
+        }
+      }
+
+      if (clearedRows.length > 0) {
+        const cleared = clearedRows.length;
+        // Puntuación pedida: +100, +300, +500, ¡TETRIS! +800 (multiplicado por nivel)
+        const basePoints = [0, 100, 300, 500, 800];
+        const pointsEarned = basePoints[cleared] * level;
+
+        vfx.spawnLineClearFX(clearedRows, boardSnapshot, blockSize, currentTheme, pointsEarned);
+
+        // Breve congelación de impacto (hit-stop) para mayor contundencia
+        hitStopTimer = cleared === 4 ? 0.085 : 0.045;
+
+        // Vibración sutil del tablero al hacer 4 líneas (Tetris)
+        if (cleared === 4) {
+          boardContainer.classList.remove('shake');
+          void boardContainer.offsetWidth;
+          boardContainer.classList.add('shake');
+        }
+
+        clearedRows.sort((a, b) => b - a).forEach(rowIdx => {
+          board.splice(rowIdx, 1);
+        });
+        for (let i = 0; i < cleared; i++) {
+          board.unshift(Array(COLS).fill(0));
+        }
+
+        const prevLevel = level;
+        score += pointsEarned;
+        lines += cleared;
+        level = Math.floor(lines / 10) + 1;
+        updateStatsUI();
+
+        sound.play('clear', cleared);
+        if (level > prevLevel) {
+          sound.play('levelUp');
+        }
+      }
+    }
+
+    function triggerGameOver() {
+      isGameOver = true;
+      isRunning = false;
+      sound.play('gameOver');
+
+      const overlay = document.getElementById('board-overlay');
+      document.getElementById('overlay-title').textContent = 'GAME OVER';
+      document.getElementById('overlay-sub').textContent = `Puntuación final: ${score.toLocaleString('es-ES')} pts`;
+      document.getElementById('start-btn').textContent = 'JUGAR DE NUEVO';
+      overlay.classList.remove('hidden');
+    }
+
+    function togglePause() {
+      if (!isRunning || isGameOver) return;
+      isPaused = !isPaused;
+      const overlay = document.getElementById('board-overlay');
+
+      if (isPaused) {
+        document.getElementById('overlay-title').textContent = 'PAUSA';
+        document.getElementById('overlay-sub').textContent = 'Presiona P o Escape para continuar.';
+        document.getElementById('start-btn').textContent = 'CONTINUAR';
+        overlay.classList.remove('hidden');
+      } else {
+        overlay.classList.add('hidden');
+        lastTime = performance.now();
+        animFrameId = requestAnimationFrame(update);
+      }
+    }
+
+    function startNewGame() {
+      sound.init();
+      board = createEmptyBoard();
+      bag = [];
+      vfx.particles = [];
+      vfx.rowFlashes = [];
+      vfx.floatingTexts = [];
+      score = 0;
+      level = 1;
+      lines = 0;
+      hitStopTimer = 0;
+      isRunning = true;
+      isPaused = false;
+      isGameOver = false;
+      dropCounter = 0;
+
+      updateStatsUI();
+      nextPieceType = pullFromBag();
+      spawnPiece();
+
+      document.getElementById('board-overlay').classList.add('hidden');
+      if (animFrameId) cancelAnimationFrame(animFrameId);
+      lastTime = performance.now();
+      animFrameId = requestAnimationFrame(update);
+    }
+
+    function update(time = 0) {
+      if (!isRunning || isPaused || isGameOver) return;
+
+      const deltaTime = Math.min(100, time - lastTime);
+      const dtSec = deltaTime / 1000;
+      lastTime = time;
+
+      // Manejo de Hit-Stop al limpiar líneas
+      if (hitStopTimer > 0) {
+        hitStopTimer -= dtSec;
+        vfx.update(dtSec, boardCanvas.width, boardCanvas.height, currentTheme);
+        draw();
+        animFrameId = requestAnimationFrame(update);
+        return;
+      }
+
+      // Movimiento lateral continuo responsivo (DAS / ARR)
+      if (keyState.lastDir !== 0) {
+        keyState.dasTimer += deltaTime;
+        if (keyState.dasTimer >= DAS_DELAY) {
+          keyState.arrTimer += deltaTime;
+          while (keyState.arrTimer >= ARR_RATE) {
+            playerMove(keyState.lastDir);
+            keyState.arrTimer -= ARR_RATE;
+          }
+        }
+      }
+
+      // Caída suave continua o gravedad normal
+      const interval = keyState.down ? Math.min(55, getDropInterval() * 0.12) : getDropInterval();
+      dropCounter += deltaTime;
+      if (dropCounter > interval) {
+        playerDrop(keyState.down);
+      }
+
+      vfx.update(dtSec, boardCanvas.width, boardCanvas.height, currentTheme);
+      draw();
+      animFrameId = requestAnimationFrame(update);
+    }
+
+    /**
+     * ============================================================================
+     * EVENTOS DE INTERFAZ Y CONTROLES DE TECLADO
+     * ============================================================================
+     */
+    const themeSelector = document.getElementById('theme-selector');
+    const muteBtn = document.getElementById('mute-btn');
+    const startBtn = document.getElementById('start-btn');
+
+    themeSelector.addEventListener('change', (e) => {
+      currentTheme = e.target.value;
+      document.body.setAttribute('data-theme', currentTheme);
+      sound.setTheme(currentTheme);
+      draw();
+      drawNextPiece();
+      // Devolver foco al documento para que las teclas sigan funcionando sin cambiar el select
+      themeSelector.blur();
+    });
+
+    function handleToggleMute() {
+      const muted = sound.toggleMute();
+      muteBtn.textContent = muted ? '🔇 Sonido: OFF' : '🔊 Sonido: ON';
+      muteBtn.blur();
+    }
+
+    muteBtn.addEventListener('click', handleToggleMute);
+
+    startBtn.addEventListener('click', () => {
+      if (isPaused && !isGameOver) {
+        togglePause();
+      } else {
+        startNewGame();
+      }
+      startBtn.blur();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      const code = e.code;
+
+      // Evitar scroll con flechas o espacio
+      if (['ArrowLeft', 'ArrowRight', 'ArrowDown', 'ArrowUp', 'Space'].includes(code)) {
+        e.preventDefault();
+      }
+
+      // Silenciar sonido con M
+      if (code === 'KeyM') {
+        handleToggleMute();
+        return;
+      }
+
+      // Iniciar o reanudar con Enter si el overlay está visible
+      if (code === 'Enter') {
+        if (!isRunning || isGameOver) {
+          startNewGame();
+          return;
+        } else if (isPaused) {
+          togglePause();
+          return;
+        }
+      }
+
+      // Pausar / Reanudar con P o Escape
+      if (code === 'KeyP' || code === 'Escape') {
+        if (isRunning && !isGameOver) {
+          togglePause();
+        }
+        return;
+      }
+
+      if (!isRunning || isPaused || isGameOver) return;
+
+      // Movimiento izquierda
+      if (code === 'ArrowLeft' || code === 'KeyA') {
+        if (!keyState.left) {
+          keyState.left = true;
+          keyState.lastDir = -1;
+          keyState.dasTimer = 0;
+          keyState.arrTimer = 0;
+          playerMove(-1);
+          draw();
+        }
+      }
+      // Movimiento derecha
+      else if (code === 'ArrowRight' || code === 'KeyD') {
+        if (!keyState.right) {
+          keyState.right = true;
+          keyState.lastDir = 1;
+          keyState.dasTimer = 0;
+          keyState.arrTimer = 0;
+          playerMove(1);
+          draw();
+        }
+      }
+      // Caída suave
+      else if (code === 'ArrowDown' || code === 'KeyS') {
+        if (!keyState.down) {
+          keyState.down = true;
+          playerDrop(true);
+          draw();
+        }
+      }
+      // Rotación horaria
+      else if (code === 'ArrowUp' || code === 'KeyW' || code === 'KeyX') {
+        if (!e.repeat) {
+          playerRotate(1);
+          draw();
+        }
+      }
+      // Rotación antihoraria
+      else if (code === 'KeyZ' || code === 'ControlLeft' || code === 'ControlRight') {
+        if (!e.repeat) {
+          playerRotate(-1);
+          draw();
+        }
+      }
+      // Caída instantánea (Hard Drop)
+      else if (code === 'Space') {
+        if (!e.repeat) {
+          playerHardDrop();
+          draw();
+        }
+      }
+    });
+
+    document.addEventListener('keyup', (e) => {
+      const code = e.code;
+      if (code === 'ArrowLeft' || code === 'KeyA') {
+        keyState.left = false;
+        keyState.lastDir = keyState.right ? 1 : 0;
+        keyState.dasTimer = 0;
+      } else if (code === 'ArrowRight' || code === 'KeyD') {
+        keyState.right = false;
+        keyState.lastDir = keyState.left ? -1 : 0;
+        keyState.dasTimer = 0;
+      } else if (code === 'ArrowDown' || code === 'KeyS') {
+        keyState.down = false;
+      }
+    });
+
+    window.addEventListener('resize', resizeBoardCanvas);
+
+    window.onload = function () {
+      updateStatsUI();
+      resizeBoardCanvas();
+    };
+  </script>
+</body>
+</html>
